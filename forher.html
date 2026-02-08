@@ -1,0 +1,934 @@
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+  <meta charset="UTF-8">
+  <title>Trail of Love Game</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <style>
+  body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: pink;
+      height: 100vh;
+      overflow: hidden;
+  }
+
+  /* ================= NPC ================= */
+  #npcSection {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+  }
+  #npcContent {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+  }
+  #npcContent img {
+      cursor: pointer;
+      margin: auto;
+  }
+  #text {
+      color: white;
+      font-size: 20px;
+      margin-top: 20px;
+  }
+  .choices {
+      margin-top: 15px;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transition: opacity .3s;
+  }
+  .choices.show { opacity: 1; }
+  .choices button {
+      margin: 5px 0;
+      padding: 10px 18px;
+      font-size: 16px;
+      background: #ff69b4;
+      border: none;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+  }
+
+  /* ================= LOADING ================= */
+  #loadingScreen {
+      position: fixed;
+      inset: 0;
+      background: black;
+      color: #ff69b4;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      flex-direction: column;
+      z-index: 10;
+  }
+
+  /* ================= GAME ================= */
+  #gameScreen {
+      display: none;
+      width: 100%;
+      height: 100vh;
+      background: url('background.png') center/cover no-repeat;
+      font-family: 'Press Start 2P', cursive;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+  }
+  #gameTitle {
+      font-size: 52px;
+      color: #ff69b4;
+      text-shadow: 3px 3px #000;
+      cursor: pointer;
+      animation: floatTitle 2.5s infinite;
+  }
+  @keyframes floatTitle {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+      100% { transform: translateY(0); }
+  }
+  #startButton {
+      display: none;
+      margin-top: 30px;
+      padding: 15px 30px;
+      font-size: 20px;
+      background: #ff69b4;
+      color: white;
+      border: 2px solid white;
+      cursor: pointer;
+      font-family: 'Press Start 2P', cursive;
+  }
+
+  /* ================= INTRO ================= */
+  #introOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+  }
+  #introLetter {
+      width: 70%;
+      max-width: 600px;
+      padding: 32px;
+      background: #fff6fb;
+      border-radius: 12px;
+      font-family: 'Press Start 2P', cursive;
+  }
+  #introText {
+      font-size: 14px;
+      min-height: 180px;
+      white-space: pre-line;
+      line-height: 2;
+  }
+  #introNext {
+      margin-top: 20px;
+      padding: 10px 18px;
+      background: #ff69b4;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-family: 'Press Start 2P', cursive;
+  }
+  .levels {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      margin-top: 30px;
+  }
+  .pixel-btn {
+      width: 70px;
+      height: 70px;
+      background: #ff69b4;
+      border: 4px solid black;
+      color: white;
+      font-size: 20px;
+      font-family: 'Press Start 2P', cursive;
+      box-shadow: 4px 4px black;
+      cursor: pointer;
+  }
+
+  /* ================= LEVEL 1 ================= */
+  #level1Overlay, #level2IntroOverlay, #boatKeyOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+  }
+  #level1Box, #level2IntroBox, #boatKeyBox {
+      background: #fff6fb;
+      padding: 30px;
+      border-radius: 12px;
+      max-width: 520px;
+      text-align: center;
+      font-family: 'Press Start 2P', cursive;
+      line-height: 2;
+  }
+  #level1Gameplay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      z-index: 40;
+  }
+  #level1Message {
+      position: absolute;
+      top: 20px;
+      width: 100%;
+      text-align: center;
+      color: white;
+  }
+  #heartCounter {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      color: white;
+  }
+  .heart {
+      position: absolute;
+      width: 50px;
+      cursor: pointer;
+  }
+  #nextLevelBtn {
+      display: none;
+      position: absolute;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 20px;
+      background: #ff69b4;
+      border: 3px solid black;
+      color: white;
+      cursor: pointer;
+  }
+
+  /* ================= LEVEL 2 ================= */
+  #level2Screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      background: url('boat.png') center/cover no-repeat;
+      z-index: 50;
+      font-family: 'Press Start 2P', cursive;
+      color: white;
+  }
+  #level2Box {
+      background: rgba(0,0,0,.7);
+      padding: 30px;
+      max-width: 700px;
+      margin: 80px auto;
+      border-radius: 12px;
+      text-align: center;
+  }
+  .choiceBtn {
+      margin: 10px auto;
+      padding: 10px;
+      width: 90%;
+      background: #ff69b4;
+      border: 3px solid black;
+      color: white;
+      cursor: pointer;
+  }
+  /* 💗 Valentine buttons (small, cute) */
+ .valentine-btn {
+    width: auto;
+    min-width: 80px;
+    padding: 8px 16px;
+    font-size: 14px;
+    display: inline-block;
+  }
+  </style>
+  </head>
+
+  <body>
+
+  <!-- 🎵 BACKGROUND MUSIC -->
+  <audio id="bgMusic1" src="music1.mp3" loop></audio>
+  <audio id="bgMusic2" src="Ninja.mp3" loop></audio>
+  <audio id="bgMusic3" src="music2.mp3" loop></audio>
+
+<!-- 🔊 CLICK SOUND -->
+<audio id="clickSound" src="click.mp3"></audio>
+ 
+  <!-- NPC -->
+  <div id="npcSection">
+  <div id="npcContent">
+  <img id="npcImage" src="hello dudu.gif" width="180" onclick="handleClick()">
+  <div id="text">hello, lang.</div>
+  <div class="choices" id="choices"></div>
+  </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loadingScreen">
+  Loading... <span id="loadingPercent">0%</span>
+  </div>
+
+  <!-- GAME -->
+  <div id="gameScreen">
+  <div id="gameTitle">Trail of Love</div>
+  <button id="startButton">START</button>
+  </div>
+
+  <!-- INTRO -->
+  <div id="introOverlay">
+  <div id="introLetter">
+  <div id="introText"></div>
+  <button id="introNext">Next</button>
+  </div>
+  </div>
+
+  <!-- LEVEL 1 INTRO -->
+  <div id="level1Overlay">
+  <div id="level1Box">
+  Level 1:<br><br>
+  Collect 3 hearts to unlock the next level 💗<br><br>
+  3 for????? HAHAHHAHA 😎.<br><br>
+  <button onclick="closeLevel1()">Continue</button>
+  </div>
+  </div>
+
+  <!-- LEVEL 1 GAMEPLAY -->
+  <div id="level1Gameplay">
+  <div id="level1Message">Collect 3 hearts 💗</div>
+  <div id="heartCounter">Hearts: 0 / 3</div>
+  <button id="nextLevelBtn">NEXT LEVEL</button>
+  </div>
+
+  <!-- BOAT KEY -->
+  <div id="boatKeyOverlay">
+  <div id="boatKeyBox">
+  You unlocked the Boat Oars 💗<br><br>
+  <img src="oars.png" width="120"><br><br>
+  <button onclick="showLevel2Intro()">Continue</button>
+  </div>
+  </div>
+
+  <!-- LEVEL 2 INTRO -->
+  <div id="level2IntroOverlay">
+  <div id="level2IntroBox">
+  Level 2:<br><br>
+  Choose the Correct Answer<br><br>
+  Easy rani siya langg 💗<br><br>
+  <button onclick="startQuestion1()">Proceed to Question 1</button>
+  </div>
+  </div>
+
+  <!-- LEVEL 2 -->
+  <div id="level2Screen">
+  <div id="level2Box">
+  Level 2:<br><br>
+  Question 1.<br><br>
+  What is (152/2x0+2) + (70x2+1)?<br><br>
+  <div id="timer">Time left: 15</div><br>
+  <div id="level2Choices" style="display:none">
+  <button class="choiceBtn" onclick="answerLevel2(1)">A. 143</button>
+  <button class="choiceBtn" onclick="answerLevel2(2)">B. Secret</button>
+  <button class="choiceBtn" onclick="answerLevel2(3)">C. I love you hehe</button>
+  </div>
+  <div id="answerMsg"></div>
+  <button id="nextQBtn" style="display:none">Next</button>
+  </div>
+  </div>
+
+  <script>
+  let stage = 0;
+  let isTyping = false;
+
+  /* NPC FLOW */
+  function handleClick() {
+  if(stage===0){
+  choices.innerHTML=`<button onclick="choose('yes')">Yes po?</button><button onclick="choose('what')">What?!!!</button>`;
+  choices.classList.add("show");stage=1;}
+  else if(stage===2){
+  npcImage.src="dance.gif";
+  text.innerText="Anyways, I feel like this is boring, and nasasanay kana dito sa pa page2 ko na ito. So i prepare a little game for you, simple game lang naman hehe. Game ka ba?";
+  stage=3;}
+  else if(stage===3){
+  choices.innerHTML=`<button onclick="triggerLoading()">YESSSSSSSS</button><button onclick="noGame()">Nah, Ayoko.</button>`;
+  choices.classList.add("show");}
+  else if(stage===4){
+  choices.innerHTML=`<button onclick="chooseReady()">okayy, duh</button><button onclick="chooseReady()">ALRIGHTTT</button>`;
+  choices.classList.add("show");stage=5;}
+  else if(stage===5){
+  npcImage.src="jump.gif";
+  text.innerText="YEYYY HAHAHAHAH wag na ikaw galit lang. Are you ready?";
+  choices.classList.remove("show");stage=6;}
+  else if(stage===6){
+  choices.innerHTML=`<button onclick="triggerLoading()">YES, I AM READY PA SA READY.</button>`;
+  choices.classList.add("show");}
+  }
+  function choose(c){
+  choices.classList.remove("show");
+  if(c==="yes"){npcImage.src="shy.gif";text.innerText="Woooww ang galang naman ng lalang ko na yan hehe.";}
+  if(c==="what"){npcImage.src="SIDE EYE.gif";text.innerText="Init init naman ng ulo nito, yun talaga piniling choice HAHAHAHHAHA cute cute mana lalang uy.";}
+  stage=2;}
+  function noGame(){
+  choices.classList.remove("show");
+  npcImage.src="cry.gif";
+  text.innerText="The game is only short lang, mabilis lang matapos. Laro na ikaw plss? 🥹";
+  stage=4;}
+  function chooseReady(){choices.classList.remove("show");handleClick();}
+
+  /* LOADING */
+  function triggerLoading(){
+  npcSection.style.display="none";
+  loadingScreen.style.display="flex";
+  let p=0;loadingPercent.innerText="0%";
+  const i=setInterval(()=>{
+  p+=Math.floor(Math.random()*5)+1;
+  if(p>=100){p=100;loadingPercent.innerText="100%";clearInterval(i);
+  setTimeout(() => {
+    loadingScreen.style.display = "none";
+    gameScreen.style.display = "flex";
+
+    // 🎵 switch music
+    document.getElementById("bgMusic1").pause();
+    document.getElementById("bgMusic1").currentTime = 0;
+    document.getElementById("bgMusic2").play();
+}, 500);
+}
+  else loadingPercent.innerText=p+"%";
+  },100);
+  }
+
+  /* INTRO */
+  const introSentences=[
+  `In a quiet pixel world, there is a little man with a big heart.
+  He’s about to begin a journey — not for treasure, not for glory… but for something braver.`,
+  `This is the Trail of Love.`,
+  `Three levels stand between him and the one person who makes his world brighter.
+
+  Each step forward is courage.
+  Each obstacle is doubt.
+  Each level is a reminder that love is worth the climb.`,
+  `Help him cross the trail,
+  face the little fears,
+  and reach the girl who means everything to him.
+
+  Because when he finally stands in front of her,
+  he has only one question to ask.`
+  ];
+  let introIndex=0,charIndex=0;
+  gameTitle.onclick=()=>startButton.style.display="block";
+  startButton.onclick=()=>{introOverlay.style.display="flex";startIntro();}
+  function startIntro(){introIndex=0;introNext.style.display="block";typeSentence();}
+  function typeSentence(){
+  introText.innerHTML="";charIndex=0;isTyping=true;
+  const s=introSentences[introIndex];
+  const i=setInterval(()=>{
+  introText.innerHTML+=s.charAt(charIndex);charIndex++;
+  if(charIndex>=s.length){clearInterval(i);isTyping=false;
+  introNext.innerText=introIndex===introSentences.length-1?"Choose Level":"Next";}
+  },35);
+  }
+  introNext.onclick=()=>{
+  if(isTyping)return;
+  if(introIndex===introSentences.length-1){
+  introText.innerHTML=`<div class="levels"><button class="pixel-btn" onclick="startLevel1()">1</button><button class="pixel-btn">?</button><button class="pixel-btn">?</button></div>`;
+  introNext.style.display="none";}
+  else{introIndex++;typeSentence();}
+  };
+
+  /* LEVEL 1 */
+  function startLevel1(){
+  gameTitle.style.display="none";
+  startButton.style.display="none";
+  introOverlay.style.display="none";
+  gameScreen.style.background="url('intro.png') center/cover no-repeat";
+  level1Overlay.style.display="flex";}
+  function closeLevel1(){
+  level1Overlay.style.display="none";
+  level1Gameplay.style.display="block";
+  startLevel1Gameplay();}
+  let heartCount=0;
+  function startLevel1Gameplay(){
+  heartCount=0;heartCounter.innerText="Hearts: 0 / 3";
+  const i=setInterval(()=>{
+  if(heartCount>=3)return;
+  const h=document.createElement("img");
+  h.src="heartss.gif";h.className="heart";
+  h.style.left=Math.random()*(window.innerWidth-60)+"px";
+  h.style.top=Math.random()*(window.innerHeight-120)+"px";
+  h.onclick=()=>{h.remove();heartCount++;heartCounter.innerText=`Hearts: ${heartCount} / 3`;
+  if(heartCount>=3)nextLevelBtn.style.display="block";};
+  level1Gameplay.appendChild(h);
+  },1200);
+  }
+  nextLevelBtn.onclick=()=>{level1Gameplay.style.display="none";boatKeyOverlay.style.display="flex";};
+
+  /* LEVEL 2 */
+  function showLevel2Intro(){
+  boatKeyOverlay.style.display="none";
+  level2IntroOverlay.style.display="flex";}
+  function startQuestion1(){
+  level2IntroOverlay.style.display="none";
+  level2Screen.style.display="block";
+  level2Choices.style.display="none";
+  answerMsg.innerText="";
+  nextQBtn.style.display="none";
+  startTimer();}
+  let timeLeft=15,timerInterval,answered=false;
+  function startTimer(){
+  answered=false;timeLeft=15;
+  timer.innerText="Time left: 15";
+  timerInterval=setInterval(()=>{
+  timeLeft--;timer.innerText="Time left: "+timeLeft;
+  if(timeLeft<=0){clearInterval(timerInterval);
+  level2Choices.style.display="block";}
+  },1000);
+  }
+  function answerLevel2(c){
+  if(answered)return;answered=true;
+  if(c===1)answerMsg.innerText="perpek 💗 i love you hehe";
+  if(c===2)answerMsg.innerText="LAHHH HAHAHHA correct gihapon kay lagi man kang tama";
+  if(c===3)answerMsg.innerText="ikaw haaaaaaaaaaaaaaa hmmmmmm e screenshot daw lang na mao ni imo answer para kita ko HAHHAHAHA joke langg, ga explore jud kas choices ah";
+  nextQBtn.style.display="inline-block";
+  }
+  </script>
+
+  <script>
+  /* ================= LEVEL 2 – QUESTION 2 ================= */
+
+  let currentLevel2Question = 1;
+
+  /* Override NEXT button behavior from Question 1 */
+  nextQBtn.onclick = () => {
+      if (currentLevel2Question === 1) {
+          loadQuestion2();
+      }
+  };
+
+  function loadQuestion2() {
+      currentLevel2Question = 2;
+
+      // Reset screen content for Question 2
+      level2Box.innerHTML = `
+          Level 2:<br><br>
+          Question 2.<br><br>
+
+          What do i love about you lang?😍<br><br>
+
+          <div id="timer">Time left: 15</div><br>
+
+          <div id="level2Choices" style="display:none">
+              <button class="choiceBtn" onclick="answerQ2('A')">A. Your eyes</button>
+              <button class="choiceBtn" onclick="answerQ2('B')">B. Your smile</button>
+              <button class="choiceBtn" onclick="answerQ2('C')">C. All of the above</button>
+          </div>
+
+          <div id="answerMsg"></div>
+
+          <button id="nextQBtn" style="display:none" onclick="unlockSword()">Next</button>
+      `;
+
+      startTimerQ2();
+  }
+
+  /* TIMER FOR QUESTION 2 */
+  function startTimerQ2() {
+      let timeLeft = 10;
+      const timerEl = document.getElementById("timer");
+      const choicesEl = document.getElementById("level2Choices");
+
+      timerEl.innerText = "Time left: 10";
+
+      const interval = setInterval(() => {
+          timeLeft--;
+          timerEl.innerText = "Time left: " + timeLeft;
+
+          if (timeLeft <= 0) {
+              clearInterval(interval);
+              choicesEl.style.display = "block";
+          }
+      }, 1000);
+  }
+
+  /* ANSWERS FOR QUESTION 2 */
+  function answerQ2(choice) {
+      const msg = document.getElementById("answerMsg");
+      const nextBtn = document.getElementById("nextQBtn");
+
+      if (choice === "A") {
+          msg.innerText =
+          "Correct, ang ganda ng mga mata mo lang, but hindi lang yan yung sagot. Dapat sinagot mo is Letter C. All of the above plus your kindness, your strength, how smart you are, how pretty you are, your perspectives in life, etc. May list ako nito eh HAHAHHA chat me nalng kung gusto mo mabasa lahat yung 100 reasons why i love you.";
+      }
+
+      if (choice === "B") {
+          msg.innerText =
+          "Correct, nakaka addict ang smile mo lang that is why i want to make you happy po, but hindi lang yan yung sagot. Dapat sinagot mo is Letter C. All of the above plus your kindness, your strength, how smart you are, how pretty you are, your perspectives in life, etc. May list ako nito eh HAHAHHA chat me nalng kung gusto mo mabasa lahat yung 100 reasons why i love you.";
+      }
+
+      if (choice === "C") {
+          msg.innerText =
+          "Correct, Buti alam mo lang HAAHHHAH ang kunti naman if mag limit kog isa ra ka tubag noh. Ang sagot is All of the above plus your kindness, your strength, how smart you are, how pretty you are, your perspectives in life, etc. May list ako nito eh HAHAHHA chat me nalng kung gusto mo mabasa lahat yung 100 reasons why i love you.";
+      }
+
+      nextBtn.style.display = "inline-block";
+  }
+
+  /* ================= UNLOCK SWORD ================= */
+  function unlockSword() {
+      level2Box.innerHTML = `
+          You unlocked the Sword 💗<br><br>
+          <img src="sword.png" width="120"><br><br>
+          <button onclick="proceedToQuestion3()">
+              Proceed to Question 3
+          </button>
+      `;
+  }
+  </script>
+
+  <script>
+/* ================= LEVEL 2 – QUESTION 3 ================= */
+
+function proceedToQuestion3() {
+
+  // 🔥 CHANGE BACKGROUND FOR QUESTION 3 HERE
+    level2Screen.style.background =
+        "url('walk.png') center/cover no-repeat";
+
+    level2Box.innerHTML = `
+        Level 2:<br><br>
+
+        ARE YOU READY FOR THE FINAL LEVEL?<br><br>
+
+        <div id="timer">Time left: 10</div><br>
+
+        <div id="level2Choices" style="display:none">
+            <button class="choiceBtn" onclick="answerQ3()">A. Yes</button>
+            <button class="choiceBtn" onclick="answerQ3()">B. Yessss</button>
+        </div>
+
+        <br>
+        <div id="q3Note" style="display:none; font-size:12px">
+            sorry lang, wala kanang choice kundi mag proceed to level 3 hehe
+        </div>
+
+        <button id="proceedLevel3Btn" style="display:none" onclick="startLevel3()">
+            Proceed to Level 3
+        </button>
+    `;
+
+    startTimerQ3();
+}
+
+function startTimerQ3() {
+    let timeLeft = 10;
+    const timerEl = document.getElementById("timer");
+    const choicesEl = document.getElementById("level2Choices");
+    const noteEl = document.getElementById("q3Note");
+
+    timerEl.innerText = "Time left: 10";
+
+    const interval = setInterval(() => {
+        timeLeft--;
+        timerEl.innerText = "Time left: " + timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(interval);
+            choicesEl.style.display = "block";
+            noteEl.style.display = "block";
+        }
+    }, 1000);
+}
+
+function answerQ3() {
+    document.getElementById("proceedLevel3Btn").style.display = "inline-block";
+}
+
+/* ================= LEVEL 3 ================= */
+
+function startLevel3() {
+    // change background for level 3 (you add PNG)
+    level2Screen.style.background = "url('fight.png') center/cover no-repeat";
+
+    level2Box.innerHTML = `
+        CONGRATULATIONS FOR REACHING LEVEL 3<br><br>
+
+        I can't imagine the struggles youve been through to reach this level lang, I am so proud of you.<br>
+        Wow HAHAHHAHAHH feeling.<br><br>
+
+        You finished all the levels.<br><br>
+
+        But the truth is that<br>
+        the game was never the point.<br><br>
+
+        I just wanted a moment<br>
+        to ask you something important.<br><br>
+
+        <button onclick="unlockLetter()">Next</button>
+    `;
+}
+
+function unlockLetter() {
+    // 🔥 BACKGROUND FOR "PASSED ALL THREE LEVELS"
+    level2Screen.style.background =
+        "url('gift.png') center/cover no-repeat";
+
+    level2Box.innerHTML = `
+        Congratulations You Passed All three Levels 💗<br><br>
+
+        <button onclick="showUnlockedLetter()">Continue</button>
+    `;
+}
+
+function showUnlockedLetter() {
+    // 🔥 BACKGROUND FOR LETTER UNLOCK (optional, you can keep same bg)
+    level2Screen.style.background =
+        "url('gift.png') center/cover no-repeat";
+
+    level2Box.innerHTML = `
+        You unlocked a letter 💗<br><br>
+
+        <img src="letter.png" width="150" style="margin:15px 0"><br><br>
+
+        <button onclick="readLetter()">
+            Read the letter
+        </button>
+    `;
+}
+
+function readLetter() {
+
+    // 🎵 switch to valentine music
+    document.getElementById("bgMusic2").pause();
+    document.getElementById("bgMusic2").currentTime = 0;
+    document.getElementById("bgMusic3").play();
+
+    level2Screen.style.background = "pink";
+    level2Box.style.background = "#fff6fb";
+    level2Box.style.color = "#444";
+
+    level2Box.innerHTML = `
+        <div style="text-align:center">
+
+            <strong style="font-size:18px; display:block; margin-bottom:10px">
+                Can I Be Your Valentine?
+            </strong>
+
+            <!-- GIF 1 -->
+            <img id="gif1"
+                 src="run.gif"
+                 width="200"
+                 style="display:block; margin:10px auto">
+
+            <!-- GIF 2 -->
+            <img id="gif2"
+                 src="red.gif"
+                 width="200"
+                 style="display:none; margin:10px auto">
+
+            <div id="valentineChoices" style="margin-top:15px">
+                <button class="choiceBtn valentine-btn" onclick="valentineYes()">Yes</button>
+                <button class="choiceBtn valentine-btn" id="noBtn" style="pointer-events:auto">
+                
+                   No
+                    
+                </button>
+            </div>
+
+        </div>
+    `;
+
+    // switch GIF after 8 seconds
+    setTimeout(() => {
+        document.getElementById("gif1").style.display = "none";
+        document.getElementById("gif2").style.display = "block";
+    }, 8000);
+
+    setupNoButton();
+}
+
+let noAttempts = 0;
+
+function setupNoButton() {
+    const noBtn = document.getElementById("noBtn");
+
+    // prevent clicking completely
+    noBtn.onclick = (e) => {
+        e.preventDefault();
+        return false;
+    };
+
+    noBtn.onmouseenter = () => {
+        if (noAttempts >= 8) return;
+
+        noAttempts++;
+
+        noBtn.style.position = "absolute";
+        noBtn.style.left = Math.random() * 70 + "%";
+        noBtn.style.top = Math.random() * 70 + "%";
+
+        if (noAttempts === 8) {
+            showNoWarning();
+        }
+    };
+}
+
+function showNoWarning() {
+    level2Box.innerHTML = `
+        <div style="text-align:center">
+
+            <p style="margin-bottom:15px">
+                Grabe naman lang, mag no jud ka? sure na jud?<br>
+                gikugod man jud nmo ang no bi.🥹
+            </p>
+
+            <img src="sad.gif"
+                 width="200"
+                 style="cursor:pointer; margin-bottom:15px"
+                 onclick="showFinalChoice()">
+        </div>
+    `;
+}
+let sureClicks = 0;
+
+function showFinalChoice() {
+    level2Box.innerHTML = `
+        <div style="text-align:center">
+
+            <button class="choiceBtn valentine-btn"
+                    id="goBackBtn"
+                    onclick="resetValentine()">
+                Go back
+            </button>
+
+            <button class="choiceBtn valentine-btn"
+                    id="sureBtn"
+                    onclick="sureNo()">
+                Yep, I am sure
+            </button>
+
+            <div id="extraGif" style="display:none; margin-top:15px">
+                <img src="ble.gif" width="180">
+            </div>
+        </div>
+    `;
+}
+
+function sureNo() {
+    sureClicks++;
+
+    const goBackBtn = document.getElementById("goBackBtn");
+    goBackBtn.style.transform = `scale(${1 + sureClicks * 0.3})`;
+
+    if (sureClicks >= 5) {
+        document.getElementById("sureBtn").style.display = "none";
+        document.getElementById("extraGif").style.display = "block";
+    }
+}
+
+function resetValentine() {
+    noAttempts = 0;
+    sureClicks = 0;
+
+    level2Box.innerHTML = `
+        <div style="text-align:center">
+
+            <strong style="font-size:18px; display:block; margin-bottom:15px">
+                Can I Be Your Valentine?
+            </strong>
+
+            <img src="red.gif"
+                 width="200"
+                 style="display:block; margin:15px auto">
+
+            <button class="choiceBtn valentine-btn" onclick="valentineYes()">Yes</button>
+            <button class="choiceBtn valentine-btn" onclick="valentineYes()">Yes</button>
+
+        </div>
+    `;
+}
+
+function valentineYes() {
+    level2Box.innerHTML = `
+        <div style="text-align:center; color:#444">
+
+            <img src="happy.gif"
+                 width="200"
+                 style="display:block; margin:10px auto; cursor:pointer"
+                 onclick="showFinalSeeYou()">
+
+            <p style="margin-top:15px">
+                YAYYYYYYYYYYY 💗💗💗<br><br>
+                thank youuuu langga. Wala ng bawian yan lang ha hehe.<br><br>
+                SEE YOUUUU SA FEB 14.
+            </p>
+
+        </div>
+    `;
+}
+
+function showFinalSeeYou() {
+    level2Box.innerHTML = `
+        <div style="text-align:center">
+
+            <img src="final.gif"
+                 width="200"
+                 style="display:block; margin:15px auto">
+
+            <button class="choiceBtn valentine-btn"
+                    onclick="endGame()">
+                see youuu
+            </button>
+
+        </div>
+    `;
+}
+
+function endGame() {
+    level2Box.innerHTML = `
+        <div style="text-align:center">
+
+            <img src="bye.gif"
+                 width="220"
+                 style="display:block; margin:15px auto">
+
+            <p style="color:#444">
+                💗💗💗
+            </p>
+
+        </div>
+    `;
+}
+</script>
+
+<!-- 🎵 AUTOPLAY UNLOCK FOR MUSIC 1 -->
+<script>
+window.addEventListener("click", () => {
+    const music = document.getElementById("bgMusic1");
+    if (music && music.paused) {
+        music.play();
+    }
+}, { once: true });
+</script>
+
+<!-- 🔊 BUTTON CLICK SOUND -->
+<script>
+document.addEventListener("click", (e) => {
+    if (e.target.tagName === "BUTTON") {
+        const sfx = document.getElementById("clickSound");
+        if (!sfx) return;
+        sfx.currentTime = 0;
+        sfx.play();
+    }
+});
+</script>
+
+
+  </body>
+  </html>
